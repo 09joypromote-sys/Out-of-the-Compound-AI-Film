@@ -454,7 +454,7 @@
 
 <div class="lightbox" id="lightbox">
   <button class="lightbox-close" id="lbClose">✕ 关闭 (ESC)</button>
-  <img id="lbImg" src="" alt="" />
+  <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="原图预览" />
   <div class="lightbox-bar" id="lbBar"></div>
   <div class="lightbox-meta" id="lbMeta"></div>
 </div>
@@ -609,7 +609,7 @@
     }
     lb.classList.add('open');
   };
-  function closeLb() { lb.classList.remove('open'); lbImg.src = ''; lbMeta.classList.remove('show'); }
+  function closeLb() { lb.classList.remove('open'); lbImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; lbMeta.classList.remove('show'); }
   document.getElementById('lbClose').onclick = closeLb;
   lb.onclick = (e) => { if (e.target === lb) closeLb(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
