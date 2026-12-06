@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+
+# Full-res media packs (distributed via GitHub Releases to keep git repo lightweight)
+# Unzip Release packs into the repo root to unlock offline 4K videos & full-res originals
+chuyuan-showcase/media/images/
+chuyuan-showcase/media/results/
+chuyuan-showcase/media/references/
+chuyuan-showcase/media/shotworkbench/
+chuyuan-showcase/media/characters/
+chuyuan-showcase/media/posters/
+chuyuan-showcase/media/audio/
+chuyuan-showcase/media/videos/final/
+chuyuan-showcase/media/videos/kling_web/
+chuyuan-showcase/media/videos/previs/
+chuyuan-showcase/media/videos/archive/
+chuyuan-showcase/media/videos/comparison-frames/
+output/
+mall-oneshot-previs/
+shot-workbench/
+HANDOFF_FOR_CODEX.md
+*.xlsx

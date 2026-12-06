@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《出园》全流程创作归档与预览台</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --bg-elev: #14161c;
+    --bg-card: #1a1d25;
+    --bg-hover: #222633;
+    --border: #2a2f3d;
+    --text: #e8ebf0;
+    --text-dim: #9aa3b2;
+    --accent: #d4a853;
+    --accent-soft: rgba(212, 168, 83, 0.14);
+    --danger: #e05a5a;
+    --danger-soft: rgba(224, 90, 90, 0.16);
+    --ok: #46b884;
+    --ok-soft: rgba(70, 184, 132, 0.15);
+    --info: #5b9cf6;
+    --info-soft: rgba(91, 156, 246, 0.15);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.5; height: 100%; overflow: hidden;
+  }
+  .app { display: flex; height: 100vh; width: 100vw; }
+  /* Sidebar */
+  .sidebar {
+    width: 248px; flex-shrink: 0; background: var(--bg-elev);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    padding: 20px 14px; overflow-y: auto;
+  }
+  .brand { padding: 4px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: 2px; color: var(--accent); font-weight: 700; }
+  .brand p { margin: 4px 0 0; font-size: 12px; color: var(--text-dim); }
+  .nav-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: transparent; border: none; color: var(--text-dim);
+    padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 13.5px;
+    margin-bottom: 4px; transition: all 0.15s ease; text-align: left;
+  }
+  .nav-btn:hover { background: var(--bg-hover); color: var(--text); }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-badge {
+    font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); color: var(--text-dim);
+  }
+  .nav-btn.active .nav-badge { background: rgba(212,168,83,0.22); color: var(--accent); }
+  .sidebar-footer {
+    margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-dim);
+  }
+  .btn-export {
+    width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+    cursor: pointer; font-size: 12px; transition: 0.15s;
+  }
+  .btn-export:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Main Area */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .topbar {
+    height: 58px; flex-shrink: 0; background: var(--bg-elev);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; padding: 0 24px; gap: 16px;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .search-box {
+    flex: 1; max-width: 460px; display: flex; align-items: center;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 0 12px;
+  }
+  .search-box input {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); padding: 8px 6px; font-size: 13px;
+  }
+  .content { flex: 1; overflow-y: auto; padding: 22px 26px 60px; }
+
+  /* Cards & Grids */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .kpi .num { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .kpi .lbl { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  .section-title {
+    font-size: 15px; font-weight: 600; margin: 22px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
+    padding: 2px 8px; border-radius: 999px; font-weight: 500;
+  }
+  .pill-ref { background: var(--info-soft); color: var(--info); }
+  .pill-final { background: var(--ok-soft); color: var(--ok); }
+  .pill-blooper { background: var(--danger-soft); color: var(--danger); }
+  .pill-previs { background: var(--accent-soft); color: var(--accent); }
+  .pill-archive { background: rgba(255,255,255,0.08); color: var(--text-dim); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+  .chip {
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text-dim); font-size: 12.5px; cursor: pointer;
+    transition: 0.15s;
+  }
+  .chip:hover { border-color: var(--text-dim); color: var(--text); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s;
+  }
+  .card:hover { border-color: rgba(212,168,83,0.45); }
+  .thumb-wrap {
+    position: relative; background: #090a0d; aspect-ratio: 16/10;
+    overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-wrap.square { aspect-ratio: 1/1; }
+  .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-wrap .res-tag {
+    position: absolute; bottom: 6px; right: 6px; font-size: 10.5px;
+    background: rgba(0,0,0,0.72); color: #fff; padding: 2px 6px; border-radius: 5px;
+    backdrop-filter: blur(4px);
+  }
+  .thumb-wrap .role-tag {
+    position: absolute; top: 6px; left: 6px; font-size: 10.5px;
+    padding: 2px 7px; border-radius: 5px; font-weight: 600;
+  }
+  .card-body { padding: 10px 12px; font-size: 12.5px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .card-title { font-weight: 600; word-break: break-all; font-size: 13px; }
+  .card-meta { font-size: 11.5px; color: var(--text-dim); }
+
+  /* Video Cards */
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .video-stage {
+    position: relative; background: #000; aspect-ratio: 16/9; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .video-stage img, .video-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .play-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.28); transition: 0.15s;
+  }
+  .play-overlay:hover { background: rgba(0,0,0,0.12); }
+  .play-circle {
+    width: 54px; height: 54px; border-radius: 50%; background: rgba(212,168,83,0.92);
+    color: #111; display: flex; align-items: center; justify-content: center; font-size: 22px;
+    padding-left: 4px; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+  }
+  .tag-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .mini-btn {
+    padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text-dim); font-size: 11px; cursor: pointer;
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .mini-btn.active-final { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .mini-btn.active-blooper { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .mini-btn.active-previs { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .mini-btn.active-archive { background: rgba(255,255,255,0.12); border-color: #888; color: #eee; }
+  .note-input {
+    width: 100%; margin-top: 6px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 11.5px; padding: 5px 8px; outline: none;
+  }
+  .note-input:focus { border-color: var(--accent); }
+
+  /* Generation Record Row */
+  .gen-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .gen-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .gen-prompt {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; max-height: 180px;
+    overflow-y: auto; color: #d6dce6; margin-bottom: 12px;
+  }
+  .gen-split { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; }
+  @media (max-width: 900px) { .gen-split { grid-template-columns: 1fr; } }
+  .sub-box { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+  .sub-box h4 { margin: 0 0 8px; font-size: 12px; color: var(--text-dim); font-weight: 600; }
+  .mini-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mini-thumb {
+    width: 96px; cursor: pointer; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--border); background: #000;
+  }
+  .mini-thumb img { width: 96px; height: 72px; object-fit: cover; display: block; }
+  .mini-thumb span { display: block; font-size: 10px; padding: 3px 4px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Final high-res strip inside generation card */
+  .final-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .final-item {
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #000; cursor: pointer;
+  }
+  .final-item img { width: 100%; height: 130px; object-fit: cover; display: block; }
+  .final-item .cap { padding: 5px 8px; font-size: 11px; color: var(--text-dim); background: var(--bg-elev); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Audio List */
+  .audio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .audio-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .audio-card audio { width: 100%; margin-top: 8px; height: 34px; }
+
+  /* Shot Table */
+  .shot-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .shot-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; font-size: 12px; }
+  .shot-meta-box { background: var(--bg); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); max-height: 130px; overflow-y: auto; white-space: pre-wrap; }
+
+  /* Lightbox (Full Original Resolution) */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.92);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 70vh; object-fit: contain; border-radius: 6px; box-shadow: 0 12px 48px rgba(0,0,0,0.8); }
+  .lightbox-bar {
+    margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+    font-size: 13px; color: var(--text); background: var(--bg-card); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .lightbox-meta {
+    margin-top: 10px; width: min(920px, 92vw); max-height: 22vh; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; color: #d6dce6; display: none;
+  }
+  .lightbox-meta.show { display: block; }
+  .lightbox-meta-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .lightbox-meta-prompt { white-space: pre-wrap; line-height: 1.5; max-height: 110px; overflow-y: auto; }
+  .lightbox-meta-refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .lightbox-meta-refs img { width: 58px; height: 44px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); cursor: pointer; }
+  .lightbox-close {
+    position: fixed; top: 18px; right: 24px; background: var(--bg-card); color: #fff;
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 14px;
+  }
+  .notice {
+    background: var(--accent-soft); border: 1px solid rgba(212,168,83,0.35);
+    color: #f0d79c; padding: 10px 14px; border-radius: 9px; font-size: 12.5px; margin-bottom: 16px;
+  }
+  .btn-copy {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--accent); cursor: pointer; font-size: 11.5px;
+  }
+  .btn-copy:hover { background: var(--accent-soft); }
+  .load-more {
+    display: block; margin: 20px auto 0; padding: 10px 26px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+
+  /* Overview Cinema Hero (Trailer + Poster Only) */
+  .overview-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.68fr) minmax(300px, 0.88fr);
+    gap: 22px;
+    align-items: start;
+    max-width: 1460px;
+    margin: 4px auto 0;
+  }
+  @media (max-width: 1080px) { .overview-hero { grid-template-columns: 1fr; } }
+  .hero-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+  }
+  .hero-panel-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hero-tab {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-dim);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .hero-tab:hover { color: var(--text); border-color: var(--text-dim); }
+  .hero-tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .hero-video-wrap {
+    background: #000;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #000;
+  }
+  .hero-poster-wrap {
+    background: #07080a;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .hero-poster-wrap img {
+    width: 100%;
+    max-height: calc(100vh - 205px);
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    transition: transform 0.2s ease;
+  }
+  .hero-poster-wrap:hover img { transform: scale(1.01); }
+  .hero-foot {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* Pure Character Design Studio Grids */
+  .portrait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+  .turnaround-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .portrait-stage {
+    position: relative; background: #f3f4f6; aspect-ratio: 3 / 4;
+    overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px;
+  }
+  .turnaround-stage {
+    position: relative; background: #f3f4f6; aspect-ratio: 16 / 9;
+    overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px;
+  }
+  .portrait-stage img, .turnaround-stage img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+  }
+  .portrait-stage .res-tag, .turnaround-stage .res-tag {
+    position: absolute; bottom: 6px; right: 6px; font-size: 10.5px;
+    background: rgba(12,13,16,0.78); color: #fff; padding: 2px 6px; border-radius: 5px;
+  }
+  .portrait-stage .role-tag, .turnaround-stage .role-tag {
+    position: absolute; top: 6px; left: 6px; font-size: 10.5px;
+    padding: 2px 7px; border-radius: 5px; font-weight: 600;
+    background: rgba(12,13,16,0.78); backdrop-filter: blur(4px);
+  }
+
+  /* FAQ & Xiaohongshu Creator Card */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+    gap: 22px;
+    align-items: start;
+    max-width: 1280px;
+    margin: 4px auto 0;
+  }
+  @media (max-width: 980px) { .faq-layout { grid-template-columns: 1fr; } }
+  .faq-letter {
+    padding: 24px 26px;
+    font-size: 15px;
+    line-height: 1.95;
+    color: #e4e8f0;
+    letter-spacing: 0.2px;
+  }
+  .faq-letter p {
+    margin: 0 0 16px;
+  }
+  .faq-letter p:last-child {
+    margin-bottom: 0;
+  }
+  .faq-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 26px 22px;
+  }
+  .xhs-card-wrap {
+    padding: 18px;
+    background: #101218;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .xhs-card-wrap img {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>《出园》</h1>
+      <p>全流程创作资产预览台</p>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-footer">
+      <div>参考图：≤480px WebP 压缩加载</div>
+      <div>最终结果：原分辨率呈现</div>
+      <button class="btn-export" id="btnExportCls">💾 导出视频分类 JSON</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="pageTitle">项目总览</div>
+      <div class="search-box">
+        <span>🔍</span>
+        <input id="searchInput" type="text" placeholder="搜索提示词、角色、镜头号(R001)、文件名..." />
+      </div>
+    </header>
+    <section class="content" id="content">
+      <div class="notice">正在加载《出园》资产清单...</div>
+    </section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lbClose">✕ 关闭 (ESC)</button>
+  <img id="lbImg" src="" alt="" />
+  <div class="lightbox-bar" id="lbBar"></div>
+  <div class="lightbox-meta" id="lbMeta"></div>
+</div>
+
+<script src="chuyuan-showcase/data/manifest.js"></script>
+<script>
+(function() {
+  const M = window.__CHUYUAN_MANIFEST__;
+  if (!M) {
+    document.getElementById('content').innerHTML =
+      '<div class="notice">未检测到 chuyuan-showcase/data/manifest.js，请先运行 build_showcase.py 生成数据。</div>';
+    return;
+  }
+
+  // Load user video classification overrides from localStorage
+  const LS_KEY = 'chuyuan_video_overrides_v1';
+  let overrides = {};
+  try { overrides = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch {}
+  function saveOverrides() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(overrides)); } catch {}
+  }
+  function getVidCat(v) { return (overrides[v.id] && overrides[v.id].category) || v.category; }
+  function getVidNote(v) { return (overrides[v.id] && overrides[v.id].note) || ''; }
+
+  const NAV_ITEMS = [
+    { id: 'overview', label: '🎬 项目总览', count: () => '预告·海报' },
+    { id: 'characters', label: '🎭 人物设定', count: () => M.characters.length },
+    { id: 'generations', label: '🖼️ 图片与提示词', count: () => M.generations.length },
+    { id: 'videos', label: '🎥 视频：成片 / 穿帮', count: () => M.videos.length },
+    { id: 'posters', label: '🪧 宣发海报与封面', count: () => M.posters.length },
+    { id: 'audio', label: '🎧 声音与配音库', count: () => M.audios.length },
+    { id: 'gallery', label: '🗂️ 全量图库检索', count: () => M.images.length },
+    { id: 'faq', label: '💡 疑惑解答', count: () => '小红书' },
+  ];
+
+  const imgByRel = {};
+  (M.images || []).forEach(i => { imgByRel[i.rel] = i; });
+
+  let state = {
+    tab: 'overview',
+    q: '',
+    charName: M.characters[0]?.name || '林舟',
+    vidFilter: 'all',
+    vidStage: 'all',
+    vidLimit: 30,
+    galRole: 'all',
+    genSource: 'all',
+    genOnlyRefs: false,
+    posterSeries: 'all',
+    posterKind: 'all',
+    posterLimit: 30,
+    galLimit: 60,
+    genLimit: 30,
+    ovTrailerIdx: 0,
+    ovPosterIdx: 0,
+  };
+
+  const navEl = document.getElementById('nav');
+  const contentEl = document.getElementById('content');
+  const titleEl = document.getElementById('pageTitle');
+  const searchEl = document.getElementById('searchInput');
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtSize(b) {
+    if (!b) return '';
+    if (b >= 1e6) return (b / 1e6).toFixed(2) + ' MB';
+    return (b / 1e3).toFixed(0) + ' KB';
+  }
+  function copyText(txt, btn) {
+    navigator.clipboard?.writeText(txt).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✓ 已复制';
+      setTimeout(() => btn.textContent = old, 1400);
+    });
+  }
+  window.__copyPrompt = function(idx, btn) {
+    const g = window.__renderedGens?.[idx];
+    if (g) copyText(g.prompt || '', btn);
+  };
+  window.__copyVidPrompt = function(idx, btn) {
+    const v = window.__renderedVids?.[idx];
+    if (v) copyText(v.prompt || '', btn);
+  };
+  window.__copySlotPrompt = function(idx, btn) {
+    const s = window.__renderedSlots?.[idx];
+    if (s) copyText(s.prompt || '', btn);
+  };
+  window.__copyPosterPrompt = function(idx, btn) {
+    const p = window.__renderedPosters?.[idx];
+    if (p) copyText(p.prompt || '', btn);
+  };
+
+  // Lightbox (Original Resolution + matched Prompt & compressed Refs)
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbBar = document.getElementById('lbBar');
+  const lbMeta = document.getElementById('lbMeta');
+  window.__copyLbPrompt = function(btn) {
+    if (window.__lbPromptText) copyText(window.__lbPromptText, btn);
+  };
+  window.__imgFallback = function(el, fb) {
+    if (fb && !el.dataset.fbTried) {
+      el.dataset.fbTried = '1';
+      el.src = fb;
+    }
+  };
+  window.__playVid = function(stageEl, rel) {
+    const v = document.createElement('video');
+    v.controls = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.src = encodeURI(rel);
+    v.onerror = function() {
+      stageEl.innerHTML = '<div style="padding:18px;text-align:center;color:#d6dce6;font-size:12.5px;line-height:1.7"><div>📦 该原始视频归档于 <a href="https://github.com/09joypromote-sys/Out-of-the-Compound-AI-Film/releases/tag/v1.0.0" target="_blank" rel="noopener" style="color:#d4a853;text-decoration:underline;font-weight:600">GitHub Releases v1.0.0 完整素材包</a></div><div style="color:#9aa3b2;margin-top:4px">下载 Release 压缩包解压至仓库根目录即可离线原画质播放（右侧可完整查看并复制视频提示词与参考图）</div></div>';
+    };
+    stageEl.innerHTML = '';
+    stageEl.appendChild(v);
+    stageEl.onclick = null;
+  };
+  window.__openLightbox = function(rel, title, info) {
+    const rec = imgByRel[rel];
+    lbImg.dataset.fbTried = '';
+    lbImg.onerror = () => {
+      if (rec && rec.thumb && !lbImg.dataset.fbTried) {
+        lbImg.dataset.fbTried = '1';
+        lbImg.src = encodeURI(rec.thumb);
+      }
+    };
+    lbImg.src = encodeURI(rel);
+    const modelTag = rec && rec.model ? `<span class="pill pill-archive">${esc(rec.model)}</span>` : '';
+    lbBar.innerHTML = `<strong>${esc(title)}</strong> <span style="color:var(--accent)">原分辨率预览</span> ${modelTag} <span style="color:var(--text-dim)">${esc(info || rel)}</span>`;
+    if (rec && (rec.prompt || (rec.ref_thumbs && rec.ref_thumbs.length))) {
+      window.__lbPromptText = rec.prompt || '';
+      const refsHtml = (rec.ref_thumbs && rec.ref_thumbs.length)
+        ? `<div class="lightbox-meta-refs">${rec.ref_thumbs.map((r, i) => `<img title="参考图 ${i+1}: ${esc(r.name)}" src="${encodeURI(r.thumb)}" onclick="event.stopPropagation();__openLightbox('${esc(r.rel)}','参考图 ${i+1} · ${esc(r.name)}','压缩参考图原图')" />`).join('')}</div>`
+        : '';
+      lbMeta.innerHTML = `
+        <div class="lightbox-meta-head">
+          <span style="color:var(--accent);font-weight:600">📝 关联提示词 ${rec.task_date ? '· ' + esc(rec.task_date) : ''} ${rec.task_id ? '· ' + esc(rec.task_id) : ''}</span>
+          ${rec.prompt ? `<button class="btn-copy" onclick="event.stopPropagation();__copyLbPrompt(this)">📋 复制提示词</button>` : ''}
+        </div>
+        ${rec.prompt ? `<div class="lightbox-meta-prompt">${esc(rec.prompt)}</div>` : ''}
+        ${refsHtml}
+      `;
+      lbMeta.classList.add('show');
+    } else {
+      window.__lbPromptText = '';
+      lbMeta.innerHTML = '';
+      lbMeta.classList.remove('show');
+    }
+    lb.classList.add('open');
+  };
+  function closeLb() { lb.classList.remove('open'); lbImg.src = ''; lbMeta.classList.remove('show'); }
+  document.getElementById('lbClose').onclick = closeLb;
+  lb.onclick = (e) => { if (e.target === lb) closeLb(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+  // Export video classification JSON
+  document.getElementById('btnExportCls').onclick = () => {
+    const payload = M.videos.map(v => ({
+      id: v.id, name: v.name, rel: v.rel,
+      category: getVidCat(v), note: getVidNote(v)
+    }));
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'chuyuan_video_classifications.json';
+    a.click();
+  };
+
+  function renderNav() {
+    navEl.innerHTML = NAV_ITEMS.map(item => `
+      <button class="nav-btn ${state.tab === item.id ? 'active' : ''}" data-tab="${item.id}">
+        <span>${item.label}</span>
+        <span class="nav-badge">${item.count()}</span>
+      </button>
+    `).join('');
+    navEl.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.tab = btn.dataset.tab;
+        state.galLimit = 60;
+        state.genLimit = 30;
+        renderNav();
+        render();
+      };
+    });
+  }
+
+  function matchesQ(...fields) {
+    if (!state.q) return true;
+    const kw = state.q.toLowerCase();
+    return fields.some(f => String(f || '').toLowerCase().includes(kw));
+  }
+
+  function renderOverview() {
+    titleEl.textContent = '🎬 《出园》项目总览 · 官方预告片与主海报';
+
+    const findVid = (sub) => M.videos.find(v => v.rel.includes(sub) || v.name.includes(sub));
+    const tr4k = findVid('4K双语版.mp4');
+    const webTrailer = {
+      name: '《出园》官方双语预告片（1080P 在线版）',
+      rel: 'chuyuan-showcase/media/videos/trailer_1080p_web.mp4',
+      thumb: tr4k ? tr4k.thumb : '',
+      width: 1920, height: 1080, duration: tr4k ? tr4k.duration : 70.71, size: 0
+    };
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+    const trailers = (isHttp ? [
+      { label: '1080P 在线版', item: webTrailer },
+      { label: '4K 双语终版（本地包）', item: tr4k },
+      { label: '4K 纯净版（本地包）', item: findVid('11月27日.mp4') },
+    ] : [
+      { label: '4K 双语终版', item: tr4k },
+      { label: '1080P 轻量版', item: webTrailer },
+      { label: '4K 纯净版', item: findVid('11月27日.mp4') },
+    ]).filter(x => x.item);
+    if (!trailers.length && M.videos.length) {
+      trailers.push({ label: M.videos[0].name, item: M.videos[0] });
+    }
+    const curT = trailers[state.ovTrailerIdx] || trailers[0];
+
+    const findImg = (relExact, fallbackKw) =>
+      imgByRel[relExact] || M.images.find(i => i.rel.includes(fallbackKw));
+    const featuredPosters = [
+      {
+        label: '官方主海报终版',
+        item: findImg('outputs/出园_封面海报_20261126/办公室前景全员_2K/烟雾棋局_三层透明PNG/01_上半区 拷贝.png', '出园_手部修复'),
+      },
+      {
+        label: '网外无门',
+        item: findImg('outputs/出园_梵想电影海报_20261127/01_网外无门/composite.png', '01_网外无门/composite'),
+      },
+      {
+        label: '秩序与饵',
+        item: findImg('outputs/出园_梵想电影海报_20261127/02_秩序与饵/composite.png', '02_秩序与饵/composite'),
+      },
+    ].filter(x => x.item);
+    if (!featuredPosters.length && M.posters.length) {
+      featuredPosters.push({ label: '项目海报', item: M.posters[0] });
+    }
+    const curP = featuredPosters[state.ovPosterIdx] || featuredPosters[0];
+
+    contentEl.innerHTML = `
+      <div class="overview-hero">
+        <div class="hero-panel">
+          <div class="hero-panel-head">
+            <div class="hero-panel-title">🎬 官方预告片 <span class="pill pill-final">4K 原分辨率</span></div>
+            ${trailers.length > 1 ? `
+              <div class="hero-tabs">
+                ${trailers.map((t, i) => `
+                  <button class="hero-tab ${i === state.ovTrailerIdx ? 'active' : ''}" data-ov-t="${i}">${esc(t.label)}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          ${curT ? `
+            <div class="hero-video-wrap">
+              <video controls preload="metadata" playsinline ${curT.item.thumb ? `poster="${encodeURI(curT.item.thumb)}"` : ''} src="${encodeURI(curT.item.rel)}"></video>
+            </div>
+            <div class="hero-foot">
+              <span>${esc(curT.item.name)}</span>
+              <span>${curT.item.width ? `${curT.item.width}×${curT.item.height} · ` : ''}${curT.item.duration ? curT.item.duration + 's · ' : ''}${fmtSize(curT.item.size)}</span>
+            </div>
+          ` : '<div style="padding:24px" class="card-meta">暂无预告片</div>'}
+        </div>
+
+        <div class="hero-panel">
+          <div class="hero-panel-head">
+            <div class="hero-panel-title">🖼️ 项目海报 <span class="pill pill-previs">原图呈现</span></div>
+            ${featuredPosters.length > 1 ? `
+              <div class="hero-tabs">
+                ${featuredPosters.map((p, i) => `
+                  <button class="hero-tab ${i === state.ovPosterIdx ? 'active' : ''}" data-ov-p="${i}">${esc(p.label)}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          ${curP ? `
+            <div class="hero-poster-wrap" onclick="__openLightbox('${esc(curP.item.rel)}','${esc(curP.label)}','${curP.item.width}×${curP.item.height} · ${fmtSize(curP.item.size)}')">
+              <img src="${encodeURI(curP.item.rel)}" alt="${esc(curP.label)}" />
+            </div>
+            <div class="hero-foot">
+              <span>${esc(curP.label)}（点击放大）</span>
+              <span>${curP.item.width}×${curP.item.height} · ${fmtSize(curP.item.size)}</span>
+            </div>
+          ` : '<div style="padding:24px" class="card-meta">暂无项目海报</div>'}
+        </div>
+      </div>
+    `;
+
+    contentEl.querySelectorAll('[data-ov-t]').forEach(b => {
+      b.onclick = () => { state.ovTrailerIdx = Number(b.dataset.ovT); renderOverview(); };
+    });
+    contentEl.querySelectorAll('[data-ov-p]').forEach(b => {
+      b.onclick = () => { state.ovPosterIdx = Number(b.dataset.ovP); renderOverview(); };
+    });
+  }
+
+  window.__copyCharPrompt = function(idx, btn) {
+    const st = window.__renderedCharSteps?.[idx];
+    if (st) copyText(st.prompt || '', btn);
+  };
+
+  function renderCharacters() {
+    titleEl.textContent = '🎭 人物设定（纯白底人像 · 三视图 · 构建提示词全记录）';
+    const cur = M.characters.find(c => c.name === state.charName) || M.characters[0];
+    const portraits = (cur.portraits || []).filter(x => matchesQ(x.label, x.name, x.prompt));
+    const turnarounds = (cur.turnarounds || []).filter(x => matchesQ(x.label, x.name, x.prompt));
+    const steps = (cur.build_steps || []).filter(s => matchesQ(s.title, s.model, s.prompt));
+    window.__renderedCharSteps = steps;
+
+    contentEl.innerHTML = `
+      <div class="filter-bar">
+        ${M.characters.map(c => `
+          <button class="chip ${c.name === cur.name ? 'active' : ''}" data-char="${esc(c.name)}">
+            ${esc(c.name)} (${(c.portrait_count||0) + (c.turnaround_count||0)}图${c.step_count ? ' · ' + c.step_count + '词' : ''})
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-head">
+          <div>
+            <h2 style="margin:0;color:var(--accent);font-size:19px">${esc(cur.name)} ${cur.role_tag ? `<span class="pill pill-previs" style="margin-left:8px;vertical-align:middle">${esc(cur.role_tag)}</span>` : ''}</h2>
+            <div class="card-meta" style="margin-top:6px">
+              白底定妆/多角度人像 ${cur.portrait_count || 0} 张 · 三视图/四格设定板 ${cur.turnaround_count || 0} 张 · 构建提示词记录 ${cur.step_count || 0} 条（仅保留角色设定图，不含电影帧画面）
+            </div>
+          </div>
+        </div>
+        ${cur.bio ? `<div class="gen-prompt" style="max-height:150px;margin-bottom:${(cur.voices||[]).length ? '10px' : '0'}">${esc(cur.bio)}</div>` : ''}
+        ${(cur.voices||[]).length ? `
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+            ${cur.voices.map(v => `
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 12px">
+                <span style="font-size:12px;color:var(--accent)">🎙️ 角色声线</span>
+                <audio controls preload="none" src="${encodeURI(v.rel)}" style="height:30px"></audio>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      ${portraits.length ? `
+        <div class="section-title">🧍 白底定妆与多角度人像 <span class="pill pill-ref">输入底图压缩预览</span> <span class="pill pill-final">精修成品原分辨率</span></div>
+        <div class="portrait-grid">
+          ${portraits.map(p => {
+            const srcUrl = p.is_ref ? p.thumb : p.rel;
+            return `
+              <div class="card">
+                <div class="portrait-stage" onclick="__openLightbox('${esc(p.rel)}','${esc(cur.name)} · ${esc(p.label)}','${p.width}×${p.height} · ${fmtSize(p.size)}')">
+                  <img loading="lazy" decoding="async" src="${encodeURI(srcUrl)}" onerror="__imgFallback(this,'${encodeURI(p.thumb || '')}')" alt="${esc(p.label)}" />
+                  <span class="role-tag" style="color:${p.is_ref ? 'var(--info)' : 'var(--ok)'}">${p.is_ref ? '压缩参考底图' : '原分辨率成品'}</span>
+                  <span class="res-tag">${p.width}×${p.height}</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-title" style="font-size:12.5px">${esc(p.label)}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      ${turnarounds.length ? `
+        <div class="section-title">📐 三视图与四格人物设定板 <span class="pill pill-final">完整展示不裁切 · 点击放大原图</span></div>
+        <div class="turnaround-grid">
+          ${turnarounds.map(t => {
+            const srcUrl = t.is_ref ? t.thumb : t.rel;
+            return `
+              <div class="card">
+                <div class="turnaround-stage" onclick="__openLightbox('${esc(t.rel)}','${esc(cur.name)} · ${esc(t.label)}','${t.width}×${t.height} · ${fmtSize(t.size)}')">
+                  <img loading="lazy" decoding="async" src="${encodeURI(srcUrl)}" onerror="__imgFallback(this,'${encodeURI(t.thumb || '')}')" alt="${esc(t.label)}" />
+                  <span class="role-tag" style="color:${t.is_ref ? 'var(--info)' : 'var(--ok)'}">${t.is_ref ? '服装参考(压缩)' : '三视图原图'}</span>
+                  <span class="res-tag">${t.width}×${t.height}</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-title">${esc(t.label)} ${t.prompt ? '<span class="pill pill-previs">📝 含提示词</span>' : ''}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      ${steps.length ? `
+        <div class="section-title">🛠️ 人物构建过程（输入参考图 + 提示词 → 白底/三视图成品） <span class="pill pill-previs">${steps.length} 步演进记录</span></div>
+        ${steps.map((st, idx) => `
+          <div class="gen-card">
+            <div class="gen-head">
+              <div>
+                <strong style="font-size:14.5px">${esc(st.title)}</strong>
+                <span class="pill pill-previs" style="margin-left:6px">${esc(st.source)}</span>
+                ${st.model ? `<span class="pill pill-archive" style="margin-left:4px">${esc(st.model)}</span>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="card-meta">${esc(st.date || '')}</span>
+                ${st.prompt ? `<button class="btn-copy" onclick="__copyCharPrompt(${idx}, this)">📋 复制构建提示词</button>` : ''}
+              </div>
+            </div>
+            ${st.prompt ? `<div class="gen-prompt">${esc(st.prompt)}</div>` : ''}
+            <div class="gen-split">
+              <div class="sub-box">
+                <h4>📐 输入参考图（${(st.refs||[]).length} · 压缩缩略图）</h4>
+                <div class="mini-thumbs">
+                  ${(st.refs||[]).length ? st.refs.map(r => `
+                    <div class="mini-thumb" style="background:#f3f4f6" onclick="__openLightbox('${esc(r.rel)}','${esc(cur.name)} · ${esc(r.label)}','构建参考图')">
+                      <img loading="lazy" decoding="async" style="object-fit:contain" src="${encodeURI(r.thumb)}" />
+                      <span style="background:var(--bg-elev)">${esc(r.label)}</span>
+                    </div>
+                  `).join('') : '<span class="card-meta">无额外参考图</span>'}
+                </div>
+              </div>
+              <div class="sub-box">
+                <h4>✨ 生成白底/三视图成品（${(st.outputs||[]).length} · 原分辨率）</h4>
+                <div class="final-strip">
+                  ${(st.outputs||[]).map(o => `
+                    <div class="final-item" style="background:#f3f4f6" onclick="__openLightbox('${esc(o.rel)}','${esc(st.title)}','${o.width||''}×${o.height||''} 原分辨率')">
+                      <img loading="lazy" decoding="async" style="object-fit:contain;height:150px;padding:4px" src="${encodeURI(o.rel)}" onerror="__imgFallback(this,'${encodeURI(o.thumb || '')}')" />
+                      <div class="cap">${esc(o.name)} ${o.width ? `(${o.width}×${o.height})` : ''}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      ` : ''}
+    `;
+
+    contentEl.querySelectorAll('[data-char]').forEach(b => {
+      b.onclick = () => { state.charName = b.dataset.char; renderCharacters(); };
+    });
+  }
+
+  function renderGenerations() {
+    titleEl.textContent = '🖼️ 图片与提示词（仅图片记录 · 参考图压缩 · 最终结果原分辨率）';
+    const srcCounts = { all: M.generations.length };
+    M.generations.forEach(g => { srcCounts[g.source] = (srcCounts[g.source] || 0) + 1; });
+    const sources = Object.keys(srcCounts).filter(k => k !== 'all');
+
+    const list = M.generations.filter(g => {
+      if (state.genSource !== 'all' && g.source !== state.genSource) return false;
+      if (state.genOnlyRefs && !(g.refs && g.refs.length)) return false;
+      return matchesQ(g.title, g.folder, g.source, g.model, g.prompt, (g.characters||[]).join(' '));
+    });
+    window.__renderedGens = list;
+    const slice = list.slice(0, state.genLimit);
+
+    contentEl.innerHTML = `
+      <div class="filter-bar">
+        <button class="chip ${state.genSource==='all'?'active':''}" data-gs="all">全部图片 (${srcCounts.all})</button>
+        ${sources.map(src => `
+          <button class="chip ${state.genSource===src?'active':''}" data-gs="${esc(src)}">${esc(src)} (${srcCounts[src]})</button>
+        `).join('')}
+        <button class="chip ${state.genOnlyRefs?'active':''}" id="btnToggleRefs">📐 仅看含参考图</button>
+      </div>
+    ` + (slice.map((g, idx) => {
+      const refs = g.refs || [];
+      const miss = g.missing_refs || [];
+      return `
+      <div class="gen-card">
+        <div class="gen-head">
+          <div>
+            <strong style="font-size:15px">${esc(g.title)}</strong>
+            <span class="pill pill-previs" style="margin-left:6px">${esc(g.origin || g.source)}</span>
+            <span class="pill pill-archive" style="margin-left:4px">${esc(g.model)}</span>
+            ${(g.characters||[]).map(c => `<span class="pill pill-ref" style="margin-left:4px">${esc(c)}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="card-meta">${esc(g.mtime || '')}</span>
+            ${g.prompt ? `<button class="btn-copy" onclick="__copyPrompt(${idx}, this)">📋 复制提示词</button>` : ''}
+          </div>
+        </div>
+        ${g.prompt ? `<div class="gen-prompt">${esc(g.prompt)}</div>` : '<div class="card-meta">原始生图提示词待核实</div>'}
+        <div class="gen-split">
+          <div class="sub-box">
+            <h4>📐 所用参考图（${refs.length} · 压缩缩略图）</h4>
+            <div class="mini-thumbs">
+              ${refs.length ? refs.map(r => `
+                <div class="mini-thumb" onclick="__openLightbox('${esc(r.rel)}','${esc(r.description || r.role)}','参考图')">
+                  <img loading="lazy" decoding="async" src="${encodeURI(r.thumb)}" />
+                  <span>${esc(r.role || '')} ${esc(r.description || '')}</span>
+                </div>
+              `).join('') : (!miss.length ? `<span class="card-meta">${g.ref_status === 'none' ? '原记录无输入参考图' : '输入参考图待核实'}</span>` : '')}
+              ${miss.map(m => `<span class="pill pill-archive">📎 ${esc(m.role)} · ${esc(m.label)}</span>`).join(' ')}
+            </div>
+          </div>
+          <div class="sub-box">
+            <h4>✨ 最终结果（${(g.outputs||[]).length} · 原分辨率）</h4>
+            <div class="final-strip">
+              ${(g.outputs||[]).map(o => `
+                <div class="final-item" onclick="__openLightbox('${esc(o.rel)}','${esc(o.name)}','${o.width||''}×${o.height||''} 原分辨率')">
+                  <img loading="lazy" decoding="async" src="${encodeURI(o.rel)}" onerror="__imgFallback(this,'${encodeURI(o.thumb || '')}')" />
+                  <div class="cap">${esc(o.name)} ${o.width ? `(${o.width}×${o.height})` : ''}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="card-meta">未找到匹配的图片记录。</div>') + (list.length > state.genLimit ? `<button class="load-more" id="btnMoreGen">加载更多记录 (${state.genLimit} / ${list.length})</button>` : '');
+
+    contentEl.querySelectorAll('[data-gs]').forEach(b => {
+      b.onclick = () => { state.genSource = b.dataset.gs; state.genLimit = 30; renderGenerations(); };
+    });
+    const refBtn = document.getElementById('btnToggleRefs');
+    if (refBtn) refBtn.onclick = () => { state.genOnlyRefs = !state.genOnlyRefs; state.genLimit = 30; renderGenerations(); };
+    const more = document.getElementById('btnMoreGen');
+    if (more) more.onclick = () => { state.genLimit += 30; renderGenerations(); };
+  }
+
+  function renderVideos() {
+    titleEl.textContent = '🎥 视频：成片 / 穿帮（按剧情顺序排放 · 1对1视频提示词与压缩参考图）';
+    const counts = { all: M.videos.length, final: 0, blooper: 0, previs: 0, archive: 0, unreviewed: 0 };
+    M.videos.forEach(v => { counts[getVidCat(v)] = (counts[getVidCat(v)] || 0) + 1; });
+    const slots = M.video_prompt_slots || [];
+    const missingRefsCount = M.videos.filter(v => v.missing_ref_slots?.length).length;
+
+    const catMap = {
+      final: { label: '🎬 成片镜头', cls: 'pill-final' },
+      blooper: { label: '💥 穿帮镜头', cls: 'pill-blooper' },
+      previs: { label: '📐 运镜预演', cls: 'pill-previs' },
+      archive: { label: '🧪 过程测试', cls: 'pill-archive' },
+      unreviewed: { label: '待审候选', cls: 'pill-archive' },
+    };
+
+    const filterHtml = `
+      <div class="filter-bar">
+        <button class="chip ${state.vidFilter==='all'?'active':''}" data-vf="all">全部视频 · 按剧情序 (${counts.all})</button>
+        <button class="chip ${state.vidFilter==='final'?'active':''}" data-vf="final">🎬 成片镜头 (${counts.final})</button>
+        <button class="chip ${state.vidFilter==='blooper'?'active':''}" data-vf="blooper">💥 穿帮镜头 (${counts.blooper})</button>
+        <button class="chip ${state.vidFilter==='previs'?'active':''}" data-vf="previs">📐 运镜预演 (${counts.previs})</button>
+        <button class="chip ${state.vidFilter==='archive'?'active':''}" data-vf="archive">🧪 过程测试/录屏 (${counts.archive})</button>
+        ${counts.unreviewed ? `<button class="chip ${state.vidFilter==='unreviewed'?'active':''}" data-vf="unreviewed">待审候选 (${counts.unreviewed})</button>` : ''}
+        ${missingRefsCount ? `<button class="chip ${state.vidFilter==='missing-refs'?'active':''}" data-vf="missing-refs">原图待补 (${missingRefsCount})</button>` : ''}
+        ${slots.length ? `<button class="chip ${state.vidFilter==='slots'?'active':''}" data-vf="slots">📝 待补视频提示词 (${slots.length})</button>` : ''}
+      </div>
+    `;
+
+    if (state.vidFilter === 'slots') {
+      const fSlots = slots.filter(s => matchesQ(s.id, s.scene, s.story, s.prompt, (s.characters||[]).join(' ')));
+      window.__renderedSlots = fSlots;
+      contentEl.innerHTML = filterHtml + (fSlots.map((s, idx) => `
+        <div class="gen-card">
+          <div class="gen-head">
+            <div>
+              <span class="pill pill-previs">${esc(s.story_stage)}</span>
+              ${s.duration ? `<span class="pill pill-archive" style="margin-left:6px">${esc(s.duration)}s</span>` : ''}
+              <span class="pill pill-blooper" style="margin-left:6px">待补可灵 MP4</span>
+            </div>
+            <button class="btn-copy" onclick="__copySlotPrompt(${idx}, this)">📋 复制视频提示词</button>
+          </div>
+          ${s.story ? `<div class="card-meta" style="margin-bottom:8px">剧情梗概：${esc(s.story)}</div>` : ''}
+          <div class="gen-prompt">${esc(s.prompt)}</div>
+          ${(s.refs||[]).length ? `
+            <div class="sub-box">
+              <h4>📐 绑定参考图（${s.refs.length} · 压缩缩略图）</h4>
+              <div class="mini-thumbs">
+                ${s.refs.map(r => `
+                  <div class="mini-thumb" onclick="__openLightbox('${esc(r.rel)}','${esc(s.id)} ${esc(r.slot)}','${esc(r.description)}')">
+                    <img loading="lazy" decoding="async" src="${encodeURI(r.thumb)}" />
+                    <span>${esc(r.slot || r.role)} ${esc(r.description)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') || '<div class="card-meta">暂无待补视频提示词。</div>');
+    } else {
+      const catList = M.videos.filter(v => {
+        if (state.vidFilter === 'missing-refs') {
+          if (!v.missing_ref_slots?.length) return false;
+        } else if (state.vidFilter !== 'all' && getVidCat(v) !== state.vidFilter) return false;
+        return matchesQ(v.name, v.work_id, v.folder, v.story_stage, v.shot_id, v.prompt, v.model, v.reason, getVidNote(v), (v.characters||[]).join(' '));
+      });
+      const stageOrderList = [];
+      const stageCounts = {};
+      catList.forEach(v => {
+        const stg = v.story_stage || '其他视频';
+        if (!(stg in stageCounts)) stageOrderList.push(stg);
+        stageCounts[stg] = (stageCounts[stg] || 0) + 1;
+      });
+      const list = state.vidStage === 'all' ? catList : catList.filter(v => (v.story_stage || '其他视频') === state.vidStage);
+      window.__renderedVids = list;
+      const slice = list.slice(0, state.vidLimit);
+
+      const stageBarHtml = stageOrderList.length > 1 ? `
+        <div class="filter-bar" style="margin-top:-6px">
+          <button class="chip ${state.vidStage==='all'?'active':''}" data-vs="all">全剧时间线 (${catList.length})</button>
+          ${stageOrderList.map(st => `
+            <button class="chip ${state.vidStage===st?'active':''}" data-vs="${esc(st)}">${esc(st.split('（')[0])} (${stageCounts[st]})</button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      // Group sequentially by story_stage (preserving story_order!)
+      const groups = [];
+      slice.forEach((v, idx) => {
+        const stg = v.story_stage || '其他视频';
+        let g = groups.find(x => x.stage === stg);
+        if (!g) { g = { stage: stg, items: [] }; groups.push(g); }
+        g.items.push({ v, idx });
+      });
+
+      contentEl.innerHTML = filterHtml + stageBarHtml + (groups.map(grp => `
+        <div class="section-title">🎞️ ${esc(grp.stage)} <span class="pill pill-archive">${stageCounts[grp.stage] || grp.items.length} 条</span></div>
+        ${grp.items.map(({ v, idx }) => {
+          const cat = getVidCat(v);
+          const ci = catMap[cat] || catMap.archive;
+          const refGroups = [
+            { title: v.ref_status === 'documented' ? '已核实的原始输入' : '从可灵原档恢复的参考图', items: v.refs || [] },
+            { title: '画面比对参考', items: v.visual_refs || [] },
+          ].filter(group => group.items.length);
+          const promptTitle = ({
+            edit: '剪辑选镜记录', design: '本地镜头说明',
+            partial: '提示词片段', matched: '本地归档提示词',
+          })[v.prompt_status] || '对应视频提示词';
+          return `
+            <div class="gen-card" data-vid="${esc(v.id)}">
+              <div class="gen-head">
+                <div>
+                  <strong style="font-size:15px">${esc(v.name)}</strong>
+                  <span class="pill ${ci.cls}" style="margin-left:6px">${ci.label}</span>
+                  ${v.shot_id ? `<span class="pill pill-previs" style="margin-left:4px">${esc(v.shot_id)}</span>` : ''}
+                  ${v.model ? `<span class="pill pill-archive" style="margin-left:4px">${esc(v.model)}</span>` : ''}
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="card-meta">${v.created_at ? esc(v.created_at) + ' · ' : ''}${v.width ? `${v.width}×${v.height} · ` : ''}${v.duration ? v.duration + 's · ' : ''}${fmtSize(v.size)}</span>
+                  ${v.prompt ? `<button class="btn-copy" onclick="__copyVidPrompt(${idx}, this)">📋 复制${promptTitle}</button>` : ''}
+                </div>
+              </div>
+              <div class="gen-split" style="grid-template-columns: minmax(300px, 1.15fr) minmax(0, 1fr)">
+                <div>
+                  <div class="video-stage" style="border-radius:8px;overflow:hidden;border:1px solid var(--border)" onclick="__playVid(this, '${esc(v.rel)}')">
+                    ${v.thumb ? `<img loading="lazy" src="${encodeURI(v.thumb)}" />` : ''}
+                    <div class="play-overlay"><div class="play-circle">▶</div></div>
+                  </div>
+                  <div class="tag-actions" style="margin-top:8px">
+                    ${['final','blooper','previs','archive'].map(k => `
+                      <button class="mini-btn ${cat===k?'active-'+k:''}" data-setcat="${k}" data-id="${esc(v.id)}">
+                        ${k==='final'?'成片':k==='blooper'?'穿帮':k==='previs'?'预演':'测试'}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <input class="note-input" data-note-id="${esc(v.id)}" placeholder="添加导演审片/穿帮备注（自动保存）..." value="${esc(getVidNote(v))}" />
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div class="sub-box">
+                    <h4>📝 ${promptTitle}</h4>
+                    ${v.review_note ? `<div class="card-meta">${esc(v.review_note)}</div>` : ''}
+                    ${v.trailer_match ? `<div class="card-meta">预告片约 ${esc(v.trailer_match.second)} 秒处有匹配画面</div>` : ''}
+                    ${v.prompt ? `<div class="gen-prompt" style="margin:0;max-height:175px">${esc(v.prompt)}</div>` : '<span class="card-meta">暂无匹配视频提示词</span>'}
+                  </div>
+                  ${refGroups.length ? refGroups.map(group => `
+                    <div class="sub-box">
+                      <h4>📐 ${group.title}（${group.items.length} · 压缩缩略图）</h4>
+                      <div class="mini-thumbs">
+                        ${group.items.map(r => `
+                          <div class="mini-thumb" onclick="__openLightbox('${esc(r.rel)}','${esc(v.name)} · ${esc(r.slot || r.role)}','${esc(r.description || '')}')">
+                            <img loading="lazy" decoding="async" src="${encodeURI(r.thumb)}" />
+                            <span>${esc(r.slot || r.role || '')} ${esc(r.description || '')}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `).join('') : `<div class="sub-box card-meta">${v.ref_status === 'none' ? '原任务注明无外部参考图' : '暂未核实该视频的输入参考图'}</div>`}
+                  ${v.missing_ref_slots?.length ? `<div class="sub-box card-meta">
+                    ${v.ref_slot_order_ambiguous ? '原始绑定待核实' : '原图待补'} ·
+                    ${v.missing_ref_slots.map(slot =>
+                      esc((v.ref_slot_order_ambiguous ? '' : '图片' + slot.number + ' ') + (slot.description || ''))).join('、')}
+                  </div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `).join('') || '<div class="card-meta">未找到匹配的视频。</div>') + (list.length > state.vidLimit ? `<button class="load-more" id="btnMoreVid">加载更多视频 (${state.vidLimit} / ${list.length})</button>` : '');
+    }
+
+    contentEl.querySelectorAll('[data-vf]').forEach(b => {
+      b.onclick = () => { state.vidFilter = b.dataset.vf; state.vidStage = 'all'; state.vidLimit = 30; renderVideos(); };
+    });
+    contentEl.querySelectorAll('[data-vs]').forEach(b => {
+      b.onclick = () => { state.vidStage = b.dataset.vs; state.vidLimit = 30; renderVideos(); };
+    });
+    const moreV = document.getElementById('btnMoreVid');
+    if (moreV) moreV.onclick = () => { state.vidLimit += 30; renderVideos(); };
+    contentEl.querySelectorAll('[data-setcat]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.id;
+        overrides[id] = Object.assign({}, overrides[id], { category: b.dataset.setcat });
+        saveOverrides();
+        renderVideos();
+      };
+    });
+    contentEl.querySelectorAll('[data-note-id]').forEach(inp => {
+      inp.onchange = () => {
+        const id = inp.dataset.noteId;
+        overrides[id] = Object.assign({}, overrides[id], { note: inp.value });
+        saveOverrides();
+      };
+    });
+  }
+
+  function renderPosters() {
+    titleEl.textContent = '🪧 宣发海报与封面（原分辨率成品 · 配齐参考图与生成提示词）';
+    const seriesCounts = { all: M.posters.length };
+    M.posters.forEach(p => { const s = p.series || '其他物料'; seriesCounts[s] = (seriesCounts[s] || 0) + 1; });
+    const seriesList = Object.keys(seriesCounts).filter(k => k !== 'all');
+    const kinds = [...new Set(M.posters.map(p => p.poster_kind).filter(Boolean))];
+
+    const list = M.posters.filter(p => {
+      if (state.posterSeries !== 'all' && p.series !== state.posterSeries) return false;
+      if (state.posterKind !== 'all' && (p.poster_kind || '未标记') !== state.posterKind) return false;
+      return matchesQ(p.name, p.folder, p.series, p.poster_kind, p.prompt, p.design_note, p.model);
+    });
+    window.__renderedPosters = list;
+    const slice = list.slice(0, state.posterLimit);
+
+    contentEl.innerHTML = `
+      <div class="filter-bar">
+        <button class="chip ${state.posterSeries==='all'?'active':''}" data-ps="all">全部物料 (${seriesCounts.all})</button>
+        ${seriesList.map(s => `
+          <button class="chip ${state.posterSeries===s?'active':''}" data-ps="${esc(s)}">${esc(s)} (${seriesCounts[s]})</button>
+        `).join('')}
+        <select id="posterKind" aria-label="物料类型" class="chip">
+          ${[['all', '全部类型'], ['未标记', '其他物料'], ...kinds.map(k => [k, k])].map(([key, label]) =>
+            `<option value="${esc(key)}" ${state.posterKind === key ? 'selected' : ''}>${esc(label)}</option>`).join('')}
+        </select>
+      </div>
+      ${slice.map((p, idx) => {
+        const refs = p.ref_thumbs || [];
+        const promptTitle = p.prompt_status === 'base' ? '底图生成提示词' : (p.prompt_status === 'design' ? '设计记录' : '生成提示词');
+        return `
+          <div class="gen-card">
+            <div class="gen-head">
+              <div>
+                <strong style="font-size:15px">${esc(p.name)}</strong>
+                <span class="pill pill-previs" style="margin-left:6px">${esc(p.series || '宣发物料')}</span>
+                ${p.poster_kind ? `<span class="pill pill-archive" style="margin-left:4px">${esc(p.poster_kind)}</span>` : ''}
+                ${p.model ? `<span class="pill pill-archive" style="margin-left:4px">${esc(p.model)}</span>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="card-meta">${p.width}×${p.height} · ${fmtSize(p.size)}</span>
+                ${p.prompt ? `<button class="btn-copy" onclick="__copyPosterPrompt(${idx}, this)">📋 复制${promptTitle}</button>` : ''}
+              </div>
+            </div>
+            <div class="gen-split" style="grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.45fr)">
+              <div class="final-item" style="background:#08090c" onclick="__openLightbox('${esc(p.rel)}','${esc(p.name)}','${p.width}×${p.height} · ${fmtSize(p.size)}')">
+                <img loading="lazy" decoding="async" style="height:260px;object-fit:contain;padding:6px" src="${encodeURI(p.rel)}" onerror="__imgFallback(this,'${encodeURI(p.thumb || '')}')" />
+                <div class="cap">原分辨率${esc(p.poster_kind || '物料')}（点击放大）</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="sub-box">
+                  <h4>📝 ${promptTitle}</h4>
+                  ${p.prompt ? `<div class="gen-prompt" style="margin:0;max-height:130px">${esc(p.prompt)}</div>` : '<span class="card-meta">原始生成提示词待核实</span>'}
+                  ${p.design_note ? `<div class="card-meta">${esc(p.design_note)}</div>` : ''}
+                </div>
+                <div class="sub-box">
+                  <h4>📐 参考图与衍生来源（${refs.length} · 压缩缩略图）</h4>
+                  <div class="mini-thumbs">
+                    ${refs.length ? refs.map((r, ri) => `
+                      <div class="mini-thumb" onclick="__openLightbox('${esc(r.rel)}','${esc(p.name)} · 参考图 ${ri+1}','${esc(r.role || r.name || '')}')">
+                        <img loading="lazy" decoding="async" src="${encodeURI(r.thumb)}" />
+                        <span>${esc(r.role || r.name || ('参考图'+(ri+1)))}</span>
+                      </div>
+                    `).join('') : '<span class="card-meta">参考来源待核实</span>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="card-meta">未找到匹配的宣发物料。</div>'}
+      ${list.length > state.posterLimit ? `<button class="load-more" id="btnMorePoster">加载更多海报 (${state.posterLimit} / ${list.length})</button>` : ''}
+    `;
+
+    contentEl.querySelectorAll('[data-ps]').forEach(b => {
+      b.onclick = () => { state.posterSeries = b.dataset.ps; state.posterLimit = 30; renderPosters(); };
+    });
+    document.getElementById('posterKind').onchange = e => {
+      state.posterKind = e.target.value;
+      state.posterLimit = 30;
+      renderPosters();
+    };
+    const more = document.getElementById('btnMorePoster');
+    if (more) more.onclick = () => { state.posterLimit += 30; renderPosters(); };
+  }
+
+  function renderAudio() {
+    titleEl.textContent = '🎧 声音、配音与环境音库';
+    const list = M.audios.filter(a => matchesQ(a.name, a.folder, a.prompt, a.model, (a.characters||[]).join(' ')));
+    contentEl.innerHTML = `
+      <div class="audio-list">
+        ${list.map(a => `
+          <div class="audio-card">
+            <div class="card-title">${esc(a.name)} ${a.model ? `<span class="pill pill-archive">${esc(a.model)}</span>` : ''}</div>
+            <div class="card-meta">${esc(a.folder)} · ${a.duration ? a.duration + 's · ' : ''}${fmtSize(a.size)}</div>
+            ${a.prompt ? `<div class="gen-prompt" style="margin:6px 0 2px;max-height:74px;font-size:11.5px">${esc(a.prompt)}</div>` : ''}
+            <audio controls preload="none" src="${encodeURI(a.rel)}"></audio>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderGallery() {
+    titleEl.textContent = '🗂️ 全量图库检索（参考图用压缩图 · 结果用原分辨率 · 点击查看关联提示词）';
+    const list = M.images.filter(i => {
+      if (state.galRole === 'prompted' && !i.prompt) return false;
+      if (state.galRole === 'unverified' && i.has_generation_record !== false) return false;
+      if (!['all', 'prompted', 'unverified'].includes(state.galRole) && i.role !== state.galRole) return false;
+      return matchesQ(i.name, i.folder, i.prompt, i.model, (i.characters||[]).join(' '));
+    });
+    const slice = list.slice(0, state.galLimit);
+    const promptedCount = M.stats.prompt_matched_images || M.images.filter(i => i.prompt).length;
+    contentEl.innerHTML = `
+      <div class="filter-bar">
+        <button class="chip ${state.galRole==='all'?'active':''}" data-gr="all">全部 (${M.images.length})</button>
+        <button class="chip ${state.galRole==='prompted'?'active':''}" data-gr="prompted">📝 已匹配提示词 (${promptedCount})</button>
+        <button class="chip ${state.galRole==='reference'?'active':''}" data-gr="reference">📐 参考图/压缩 (${M.stats.ref_images})</button>
+        <button class="chip ${state.galRole==='result'?'active':''}" data-gr="result">✨ 最终结果/原图 (${M.stats.result_images})</button>
+        <button class="chip ${state.galRole==='poster'?'active':''}" data-gr="poster">🖼️ 海报/封面 (${M.stats.poster_images})</button>
+        <button class="chip ${state.galRole==='unverified'?'active':''}" data-gr="unverified">待核实来源 (${M.images.filter(i => i.has_generation_record === false).length})</button>
+      </div>
+      <div class="media-grid">
+        ${slice.map(img => {
+          const isRef = img.role === 'reference';
+          const srcUrl = isRef ? img.thumb : img.rel;
+          return `
+            <div class="card">
+              <div class="thumb-wrap" onclick="__openLightbox('${esc(img.rel)}','${esc(img.name)}','${img.width}×${img.height} · ${fmtSize(img.size)}')">
+                <img loading="lazy" decoding="async" src="${encodeURI(srcUrl)}" onerror="__imgFallback(this,'${encodeURI(img.thumb || '')}')" />
+                <span class="role-tag ${isRef ? 'pill-ref' : 'pill-final'}">${isRef ? '压缩参考' : '原分辨率'}</span>
+                <span class="res-tag">${img.width}×${img.height}</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">${esc(img.name)} ${img.prompt ? '<span class="pill pill-previs">📝 含提示词</span>' : ''}</div>
+                <div class="card-meta">${esc(img.prompt ? img.prompt.slice(0, 68) + (img.prompt.length > 68 ? '…' : '') : img.folder)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      ${list.length > state.galLimit ? `<button class="load-more" id="btnMoreGal">加载更多 (${state.galLimit} / ${list.length})</button>` : ''}
+    `;
+    contentEl.querySelectorAll('[data-gr]').forEach(b => {
+      b.onclick = () => { state.galRole = b.dataset.gr; state.galLimit = 60; renderGallery(); };
+    });
+    const more = document.getElementById('btnMoreGal');
+    if (more) more.onclick = () => { state.galLimit += 60; renderGallery(); };
+  }
+
+  window.__copyXhsId = function(btn) {
+    copyText('2532950669', btn);
+  };
+
+  function renderFaq() {
+    titleEl.textContent = '💡 疑惑解答 · 创作者的话与小红书主页';
+    const xhsImg = 'chuyuan-showcase/media/xhs_ai_dagongren.jpg';
+    contentEl.innerHTML = `
+      <div class="faq-layout">
+        <div class="hero-panel">
+          <div class="hero-panel-head">
+            <div class="hero-panel-title">💬 疑惑解答 <span class="pill pill-previs">创作者自述</span></div>
+            <span class="card-meta">AI打工人 · 《出园》项目开源说明</span>
+          </div>
+          <div class="faq-letter">
+            <p>我知道大家看完这个项目的制作过程一定存在大量疑问，你可能会问，怎么这么多废片，怎么这么多穿帮，这博主纯纯是大力飞砖砸出来的吧。没错朋友们，你们所看到的就是一名没有从事过系统制作小白到完整成片的一个制作过程，期间我花了大量生成去测试人物站位，和场景一致性，和提示词，你所看到的废片都是我测试的结果，正是在这些繁杂的测试中我才真正懂得了AI视频生成的真正规律，你所看到的每一个废片都是一个小白到成熟创作者的必经之路，但现在，我已经把你们所需要踩得坑都踩了一遍了，接下来我将在我的小红书平台中更新完整创作教程，借此帮助大家迅速度过新手期，我总结得到的Skill和工具后续我也会持续公布，欢迎大家持续关注AI打工人，我在小红书中等着你们！</p>
+          </div>
+          <div class="faq-highlights">
+            <span class="pill pill-final">📚 完整创作教程持续更新</span>
+            <span class="pill pill-ref">🛠️ 总结的 Skill 与工具陆续公布</span>
+            <span class="pill pill-previs">🎯 新手避坑与 AI 影视规律拆解</span>
+          </div>
+        </div>
+
+        <div class="hero-panel">
+          <div class="hero-panel-head">
+            <div class="hero-panel-title">📕 小红书主页 <span class="pill pill-blooper">AI打工人</span></div>
+            <button class="btn-copy" onclick="__copyXhsId(this)">📋 复制小红书号</button>
+          </div>
+          <div class="xhs-card-wrap" onclick="__openLightbox('${xhsImg}','AI打工人 · 小红书主页','小红书号：2532950669 · 扫码关注')">
+            <img src="${xhsImg}" alt="AI打工人 小红书主页二维码" />
+          </div>
+          <div class="hero-foot">
+            <span>小红书号：2532950669</span>
+            <span>点击名片放大扫码</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    if (state.tab === 'overview') renderOverview();
+    else if (state.tab === 'characters') renderCharacters();
+    else if (state.tab === 'generations') renderGenerations();
+    else if (state.tab === 'videos') renderVideos();
+    else if (state.tab === 'posters') renderPosters();
+    else if (state.tab === 'audio') renderAudio();
+    else if (state.tab === 'gallery') renderGallery();
+    else if (state.tab === 'faq') renderFaq();
+  }
+
+  let timer;
+  searchEl.oninput = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.q = searchEl.value.trim(); render(); }, 180);
+  };
+
+  renderNav();
+  render();
+})();
+</script>
+</body>
+</html>
