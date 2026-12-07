@@ -18,6 +18,22 @@
 
 ---
 
+## 📸 预览台界面一览
+
+| 🎬 项目总览（官方 4K 预告片与主海报） | 🖼️ 图片与提示词（665 条记录 · 参考图与原图对照） |
+| :---: | :---: |
+| ![项目总览](docs/screenshots/01-overview.png) | ![图片与提示词](docs/screenshots/02-images-and-prompts.png) |
+
+| 🎥 视频：成片 / 穿帮（295 条剧情序 · 1对1 提示词） | 🪧 宣发海报与封面（173 张物料 · 提示词与来源） |
+| :---: | :---: |
+| ![视频成片与穿帮](docs/screenshots/03-videos-timeline.png) | ![宣发海报与封面](docs/screenshots/04-posters-and-covers.png) |
+
+| 🎧 声音、配音与环境音库（117 条离线试听） | 🗂️ 全量图库检索（1,592 张资产多维检索） |
+| :---: | :---: |
+| ![声音与配音库](docs/screenshots/05-audio-library.png) | ![全量图库检索](docs/screenshots/06-full-gallery.png) |
+
+---
+
 ## 📦 仓库内容与目录结构
 
 为兼顾 Git 克隆速度与 GitHub Pages 在线体验，本项目采用 **「轻量主仓库 + Releases 完整原片包」** 结构：
