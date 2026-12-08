@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "source_kind": "novel",
+  "expected_source_order": [
+    "E01",
+    "E02"
+  ],
+  "sources": [
+    {
+      "id": "E01",
+      "evidence": "source.txt",
+      "facts": "她收起钥匙，赶到会场。"
+    },
+    {
+      "id": "E02",
+      "evidence": "source.txt",
+      "facts": "门内有人喊她的名字，她迟疑了一下才进去。"
+    }
+  ],
+  "additions": [
+    {
+      "id": "B01",
+      "category": "cinematic_addition",
+      "source_ids": [
+        "E01",
+        "E02"
+      ],
+      "trigger": "已在会场入口，名字从门内传来",
+      "value": "将赶到会场与入内之间的注意变化展开",
+      "entry_state": {
+        "place": "入口",
+        "action": "站稳"
+      },
+      "exit_state": {
+        "place": "入口",
+        "action": "望向门内"
+      },
+      "connection": "接E01到E02的迟疑",
+      "impact": "不改喊名者身份或人物身世",
+      "changes_key_fact": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "C001-V1",
+      "kind": "character",
+      "file": "C001-V1-multiview.png",
+      "sha256": "",
+      "status": "pending"
+    }
+  ],
+  "shots": [
+    {
+      "id": "SH01",
+      "source_ids": [
+        "E01"
+      ],
+      "purpose": "交代行动与注意变化",
+      "scene_version": "L001-V1",
+      "visible_characters": [
+        "C001-V1"
+      ],
+      "entry_state": {
+        "action": "收钥匙后到会场"
+      },
+      "exit_state": {
+        "action": "站稳入口"
+      },
+      "estimated_duration": 3,
+      "depends_on": []
+    },
+    {
+      "id": "SH02",
+      "source_ids": [],
+      "purpose": "交代行动与注意变化",
+      "scene_version": "L001-V1",
+      "visible_characters": [
+        "C001-V1"
+      ],
+      "entry_state": {
+        "action": "站稳入口"
+      },
+      "exit_state": {
+        "action": "望向门内"
+      },
+      "estimated_duration": 3,
+      "depends_on": [],
+      "addition_id": "B01"
+    },
+    {
+      "id": "SH03",
+      "source_ids": [
+        "E02"
+      ],
+      "purpose": "交代行动与注意变化",
+      "scene_version": "L001-V1",
+      "visible_characters": [
+        "C001-V1"
+      ],
+      "entry_state": {
+        "action": "望向门内"
+      },
+      "exit_state": {
+        "action": "迟疑后进入"
+      },
+      "estimated_duration": 3,
+      "depends_on": []
+    }
+  ],
+  "sequence": [
+    "SH01",
+    "SH02",
+    "SH03"
+  ],
+  "cuts": [
+    {
+      "from": "SH01",
+      "to": "SH02",
+      "join": "action",
+      "reason": "继承动作与注意进度"
+    },
+    {
+      "from": "SH02",
+      "to": "SH03",
+      "join": "action",
+      "reason": "继承动作与注意进度"
+    }
+  ],
+  "tasks": [],
+  "reviews": []
+}

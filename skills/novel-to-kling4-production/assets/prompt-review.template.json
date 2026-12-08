@@ -1,0 +1,22 @@
+{
+  "row_id": "R001",
+  "inputs": "",
+  "prompt": "",
+  "evidence_file": "",
+  "inspected_assets": [],
+  "inspected_source_panels": [],
+  "coverage": [
+    {"column": 1, "treatment": "prompt", "note": ""},
+    {"column": 2, "treatment": "prompt", "note": ""},
+    {"column": 3, "treatment": "prompt", "note": ""},
+    {"column": 4, "treatment": "prompt", "note": ""},
+    {"column": 5, "treatment": "prompt", "note": ""},
+    {"column": 6, "treatment": "prompt", "note": ""},
+    {"column": 7, "treatment": "prompt", "note": ""},
+    {"column": 8, "treatment": "prompt", "note": ""},
+    {"column": 9, "treatment": "prompt", "note": ""},
+    {"column": 10, "treatment": "prompt", "note": ""},
+    {"column": 11, "treatment": "prompt", "note": ""},
+    {"column": 12, "treatment": "prompt", "note": ""}
+  ]
+}

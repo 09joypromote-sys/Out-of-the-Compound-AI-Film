@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>影视制作镜头表</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><span class="eyebrow">DIRECTOR'S PRODUCTION BOARD</span><h1 id="title">影视制作镜头表</h1></div>
+    <div id="project-info"></div>
+  </header>
+  <section class="toolbar">
+    <button id="refresh">刷新制作进度</button>
+    <button id="add-row">新增待设计行</button>
+    <button id="copy-batch">复制当前批次生成请求</button>
+    <span id="summary"></span>
+  </section>
+  <p class="notice">按场景分组，完整连续动作优先；整场能在上限内自然完成时优先一条生成。每行是一条标准版3–30整数秒任务（Flash最多20秒），可包含多个动作和内部切镜。先保存编辑，再核验提示词，最后点击第14列锁定。绿色表示输入批准，不表示结果通过。按钮不会提交视频任务，每批仍需在聊天中发出新指令。</p>
+  <div id="status" role="status" aria-live="polite"></div>
+  <details id="plan-errors"><summary>完整来源账本状态</summary><pre></pre></details>
+  <main class="board"><table aria-label="15列影视制作镜头表"><thead></thead><tbody></tbody></table></main>
+  <dialog id="batch-dialog"><h2>当前批次请求</h2><p>只包含当前已锁定且勾选的行；复制后在聊天中发送。不授权未来镜头或重投。</p><textarea readonly></textarea><button id="close-dialog">关闭</button></dialog>
+</body>
+</html>

@@ -34,6 +34,26 @@
 
 ---
 
+## 🛠️ 《出园》全流程 8 项制作 Skill（开源自取）
+
+本项目实际创作中沉淀并使用的 **8 个 AI 影视工作流 Skill** 已全部开源在 [`skills/`](skills/) 目录，并同步打包至 Releases，欢迎按需自取：
+
+- **一键打包下载**：👉 **[chuyuan-production-skills-8pack.zip（1.59 MB）](https://github.com/09joypromote-sys/Out-of-the-Compound-AI-Film/releases/download/v1.0.0/chuyuan-production-skills-8pack.zip)**
+- **使用方式**：下载解压或克隆仓库后，将任意 Skill 文件夹复制到你的 Agent 技能目录（如 `~/.agents/skills/`、`~/.codex/skills/`、`~/.claude/skills/` 等），即可在 Codex / Claude Code / Antigravity 等 AI 编程与创作工具中直接调用。
+
+| Skill 目录 | 文件数 | 核心用途 |
+| :--- | :---: | :--- |
+| [`script-writing-studio`](skills/script-writing-studio/) | 42 | 端到端中文剧本创作工作室：大纲、扩写、会诊、资产库、分镜、声音设计 |
+| [`story-flow-completion`](skills/story-flow-completion/) | 5 | 小说/漫画忠实电影化补全：处境、选择、行动与情绪铺垫 |
+| [`novel-to-kling4-production`](skills/novel-to-kling4-production/) | 43 | 小说/漫画到 Kling 4.0 真人影视全流程：15 列交互镜头表、3–30s 任务拆解与分层验收 |
+| [`kling4-video-prompt-writing`](skills/kling4-video-prompt-writing/) | 5 | Kling 4.0 中文视频提示词编写与修订规则（含系统提示词、示例与指南依据） |
+| [`cinema-dna-21x9x3`](skills/cinema-dna-21x9x3/) | 21 | CINEMA DNA 3.1.1：画风保真、单帧/三联/九镜连续分镜与视频运镜 |
+| [`cinematic-frame-compositing`](skills/cinematic-frame-compositing/) | 4 | 电影视频帧融合：人物与场景参考融图、身份/站位/接触遮挡/光影约束 |
+| [`shot-workbench-scene-consistency`](skills/shot-workbench-scene-consistency/) | 3 | 四机位场景一致性：以原图为主锚点补全反打、侧俯 45° 与 90° 垂直俯视 |
+| [`three`](skills/three/) | 1 | Three.js / WebGL 确定性运镜预演与 HyperFrames 渲染适配 |
+
+---
+
 ## 📦 仓库内容与目录结构
 
 为兼顾 Git 克隆速度与 GitHub Pages 在线体验，本项目采用 **「轻量主仓库 + Releases 完整原片包」** 结构：
